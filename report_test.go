@@ -76,7 +76,7 @@ func TestTotalByCategory(t *testing.T) {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if !maps.Equal(totals, tt.want) {
-				t.Errorf("expected %v, but got %v", tt.want, totals)
+				t.Errorf("got %v, want %v", totals, tt.want)
 			}
 		})
 	}
