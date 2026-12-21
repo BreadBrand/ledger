@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// same category is added together, differnt ones stay separate
+// same category is added together, different ones stay separate
 func TestTotalByCategory(t *testing.T) {
 	transactions := []Transaction{
 		{id: "t1", amount: 1250, category: "food", description: ""},
@@ -18,7 +18,7 @@ func TestTotalByCategory(t *testing.T) {
 
 	totals, err := TotalByCategory(transactions)
 	if err != nil {
-		t.Errorf("unexpected error: %v", err)
+		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := map[string]int{
@@ -37,7 +37,7 @@ func TestEmptyInputReturnsEmptyMap(t *testing.T) {
 	emptyTransactions := []Transaction{}
 	totals, err := TotalByCategory(emptyTransactions)
 	if err != nil {
-		t.Errorf("unexpected error: %v", err)
+		t.Fatalf("unexpected error: %v", err)
 	}
 	want := map[string]int{}
 	if !maps.Equal(totals, want) {
@@ -45,7 +45,7 @@ func TestEmptyInputReturnsEmptyMap(t *testing.T) {
 	}
 	totals2, err2 := TotalByCategory(nil)
 	if err2 != nil {
-		t.Errorf("unexpected error: %v", err2)
+		t.Fatalf("unexpected error: %v", err2)
 	}
 	if !maps.Equal(totals2, want) {
 		t.Errorf("got %v, want %v", totals2, want)
@@ -64,7 +64,7 @@ func TestRefundsLowersTheTotal(t *testing.T) {
 
 	totals, err := TotalByCategory(transactions)
 	if err != nil {
-		t.Errorf("unexpected error: %v", err)
+		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := map[string]int{
@@ -89,7 +89,7 @@ func TestCategoryAtZeroStaysInMap(t *testing.T) {
 	}
 	totals, err := TotalByCategory(transactions)
 	if err != nil {
-		t.Errorf("unexpected error: %v", err)
+		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := map[string]int{
@@ -119,7 +119,7 @@ func TestEmptyCategoryReturnsError(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), "t5") {
-		t.Errorf("expected error to container %s", "t5")
+		t.Errorf("expected error to contain %s", "t5")
 	}
 }
 
