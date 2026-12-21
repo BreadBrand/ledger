@@ -7,99 +7,78 @@ import (
 	"testing"
 )
 
-// same category is added together, different ones stay separate
 func TestTotalByCategory(t *testing.T) {
-	transactions := []Transaction{
-		{id: "t1", amount: 1250, category: "food", description: ""},
-		{id: "t2", amount: 3000, category: "gas", description: ""},
-		{id: "t3", amount: 10000, category: "shopping", description: ""},
-		{id: "t4", amount: 6687, category: "food", description: ""},
+	tests := []struct {
+		name  string
+		input []Transaction
+		want  map[string]int
+	}{
+		{
+			name: "sums by category",
+			input: []Transaction{
+				{id: "t1", amount: 1250, category: "food", description: ""},
+				{id: "t2", amount: 3000, category: "gas", description: ""},
+				{id: "t3", amount: 10000, category: "shopping", description: ""},
+				{id: "t4", amount: 6687, category: "food", description: ""},
+			},
+			want: map[string]int{
+				"food":     7937,
+				"gas":      3000,
+				"shopping": 10000,
+			},
+		},
+		{
+			name:  "empty input returns an empty map, no error",
+			input: []Transaction{},
+			want:  map[string]int{},
+		},
+		{
+			name:  "nil input returns an empty map, no error",
+			input: nil,
+			want:  map[string]int{},
+		},
+		{
+			name: "refunds lower the total",
+			input: []Transaction{
+				{id: "t1", amount: 1250, category: "food", description: ""},
+				{id: "t2", amount: 3000, category: "gas", description: ""},
+				{id: "t3", amount: 10000, category: "shopping", description: ""},
+				{id: "t4", amount: 6687, category: "food", description: ""},
+				{id: "t5", amount: -5000, category: "shopping", description: ""},
+			},
+			want: map[string]int{
+				"food":     7937,
+				"gas":      3000,
+				"shopping": 5000,
+			},
+		},
+		{
+			name: "category that nets to zero stays in the map",
+			input: []Transaction{
+				{id: "t1", amount: 1250, category: "food", description: ""},
+				{id: "t2", amount: 3000, category: "gas", description: ""},
+				{id: "t3", amount: 10000, category: "shopping", description: ""},
+				{id: "t4", amount: 6687, category: "food", description: ""},
+				{id: "t5", amount: -10000, category: "shopping", description: ""},
+			},
+			want: map[string]int{
+				"food":     7937,
+				"gas":      3000,
+				"shopping": 0,
+			},
+		},
 	}
 
-	totals, err := TotalByCategory(transactions)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	want := map[string]int{
-		"food":     7937,
-		"gas":      3000,
-		"shopping": 10000,
-	}
-
-	if !maps.Equal(totals, want) {
-		t.Errorf("got %v, want %v", totals, want)
-	}
-}
-
-// nil or empty input returns an empty map, no Error
-func TestEmptyInputReturnsEmptyMap(t *testing.T) {
-	emptyTransactions := []Transaction{}
-	totals, err := TotalByCategory(emptyTransactions)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	want := map[string]int{}
-	if !maps.Equal(totals, want) {
-		t.Errorf("got %v, want %v", totals, want)
-	}
-	totals2, err2 := TotalByCategory(nil)
-	if err2 != nil {
-		t.Fatalf("unexpected error: %v", err2)
-	}
-	if !maps.Equal(totals2, want) {
-		t.Errorf("got %v, want %v", totals2, want)
-	}
-}
-
-// refunds (negative amounts) lower the total
-func TestRefundsLowersTheTotal(t *testing.T) {
-	transactions := []Transaction{
-		{id: "t1", amount: 1250, category: "food", description: ""},
-		{id: "t2", amount: 3000, category: "gas", description: ""},
-		{id: "t3", amount: 10000, category: "shopping", description: ""},
-		{id: "t4", amount: 6687, category: "food", description: ""},
-		{id: "t5", amount: -5000, category: "shopping", description: ""},
-	}
-
-	totals, err := TotalByCategory(transactions)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	want := map[string]int{
-		"food":     7937,
-		"gas":      3000,
-		"shopping": 5000,
-	}
-
-	if !maps.Equal(totals, want) {
-		t.Errorf("got %v, want %v", totals, want)
-	}
-}
-
-// category that nets to zero stays in the map
-func TestCategoryAtZeroStaysInMap(t *testing.T) {
-	transactions := []Transaction{
-		{id: "t1", amount: 1250, category: "food", description: ""},
-		{id: "t2", amount: 3000, category: "gas", description: ""},
-		{id: "t3", amount: 10000, category: "shopping", description: ""},
-		{id: "t4", amount: 6687, category: "food", description: ""},
-		{id: "t5", amount: -10000, category: "shopping", description: ""},
-	}
-	totals, err := TotalByCategory(transactions)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	want := map[string]int{
-		"food":     7937,
-		"gas":      3000,
-		"shopping": 0,
-	}
-
-	if !maps.Equal(totals, want) {
-		t.Errorf("got %v, want %v", totals, want)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			totals, err := TotalByCategory(tt.input)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if !maps.Equal(totals, tt.want) {
+				t.Errorf("expected %v, but got %v", tt.want, totals)
+			}
+		})
 	}
 }
 
